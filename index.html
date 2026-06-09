@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SemanticSearch — BBY464 Semantik Bilgi Yönetimi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="icon">🔍</span>
+    <span>SemanticSearch</span>
+    <span class="nav-tag">YZ Destekli</span>
+  </div>
+  <span class="nav-sub">BBY464 Semantik Bilgi Yönetimi · Hacettepe Üniversitesi</span>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <h1>Boolean değil, <em>anlayan</em> bir arama</h1>
+  <p>
+    Kütüphane, müze ve arşiv kataloglarını doğal dilde sorgulayın.
+    Türkçe, İngilizce veya İspanyolca yazabilirsiniz.
+  </p>
+  <div class="search-wrap">
+    <div class="search-bar">
+      <input id="searchInput" type="text"
+        placeholder="Örn: Osmanlı döneminde İstanbul'da ticaret hayatını anlatan belgeler"
+        autocomplete="off" />
+      <button id="searchBtn" onclick="doSearch()">
+        <span id="btnLabel">🔍 Ara</span>
+      </button>
+    </div>
+    <div class="examples">
+      <span class="ex-chip" onclick="useExample(this)">1950'ler İstanbul fotoğrafları</span>
+      <span class="ex-chip" onclick="useExample(this)">Cumhuriyet dönemi çocuk edebiyatı</span>
+      <span class="ex-chip" onclick="useExample(this)">Ottoman manuscripts about medicine</span>
+      <span class="ex-chip" onclick="useExample(this)">arquitectura otomana en Estambul</span>
+      <span class="ex-chip" onclick="useExample(this)">historia de la mujer en Turquía</span>
+    </div>
+  </div>
+</section>
+
+<!-- Filtreler -->
+<div class="filters">
+  <span class="filters-label">Koleksiyon:</span>
+  <button class="f-btn active" onclick="setFilter(this,'all')">Tümü</button>
+  <button class="f-btn" onclick="setFilter(this,'library')">📚 Kütüphane</button>
+  <button class="f-btn" onclick="setFilter(this,'archive')">📜 Arşiv</button>
+  <button class="f-btn" onclick="setFilter(this,'museum')">🏛️ Müze</button>
+  <button class="f-btn" onclick="setFilter(this,'manuscript')">📖 El Yazması</button>
+</div>
+
+<!-- Ana İçerik -->
+<div class="layout">
+  <aside>
+    <div class="card">
+      <div class="card-title">📊 Sistem Bilgisi</div>
+      <div class="stat-row"><span>Katalog boyutu</span><span class="stat-val">2.4M</span></div>
+      <div class="stat-row"><span>YZ modeli</span><span class="stat-val">Semantik</span></div>
+      <div class="stat-row"><span>Backend</span><span class="stat-val">PHP + JS</span></div>
+      <div class="stat-row"><span>Dil desteği</span><span class="stat-val">TR / EN / ES</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🗂️ Koleksiyonlar</div>
+      <div class="facet"><input type="checkbox" checked /> Kütüphane <span class="facet-count">1.2M</span></div>
+      <div class="facet"><input type="checkbox" checked /> Arşiv     <span class="facet-count">680K</span></div>
+      <div class="facet"><input type="checkbox" checked /> Müze      <span class="facet-count">340K</span></div>
+      <div class="facet"><input type="checkbox" checked /> El Yazması<span class="facet-count">180K</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📅 Dönem</div>
+      <div class="facet"><input type="checkbox" /> Antik Çağ     <span class="facet-count">42K</span></div>
+      <div class="facet"><input type="checkbox" /> Orta Çağ      <span class="facet-count">95K</span></div>
+      <div class="facet"><input type="checkbox" checked /> Osmanlı <span class="facet-count">312K</span></div>
+      <div class="facet"><input type="checkbox" checked /> Cumhuriyet<span class="facet-count">890K</span></div>
+      <div class="facet"><input type="checkbox" /> Çağdaş        <span class="facet-count">450K</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🌐 Dil Desteği</div>
+      <p style="font-size:0.8rem;color:var(--muted);line-height:1.7">
+        Türkçe, İngilizce veya İspanyolca yazabilirsiniz. Sistem dili otomatik algılar.
+      </p>
+    </div>
+  </aside>
+
+  <section class="results">
+    <div id="errorBar" class="error-bar"></div>
+    <div id="defaultState" class="state-card">
+      <div class="state-icon">🏛️</div>
+      <h2>Arama yapmak için bir sorgu girin</h2>
+      <p>Yukarıdaki kutuya Türkçe, İngilizce veya İspanyolca bir cümle yazın.</p>
+    </div>
+    <div id="loadingState" style="display:none">
+      <div class="loading-card">
+        <div class="loading-label">
+          <span class="spinner dark"></span>
+          YZ sorgunuzu analiz ediyor...
+        </div>
+        <div class="loading-steps">
+          <div class="lstep" id="step1"><div class="lstep-dot"></div> Sorgu dili ve niyet belirleniyor</div>
+          <div class="lstep" id="step2"><div class="lstep-dot"></div> Anahtar kavramlar çıkarılıyor</div>
+          <div class="lstep" id="step3"><div class="lstep-dot"></div> Semantik analiz yapılıyor</div>
+          <div class="lstep" id="step4"><div class="lstep-dot"></div> Katalog koleksiyonu taranıyor</div>
+          <div class="lstep" id="step5"><div class="lstep-dot"></div> Sonuçlar alaka düzeyine göre sıralanıyor</div>
+        </div>
+      </div>
+    </div>
+    <div id="resultsState" style="display:none">
+      <div id="aiInterp" class="ai-interp"></div>
+      <div class="results-head">
+        <div id="resultsCount" class="results-count"></div>
+        <select class="sort-sel">
+          <option>Alaka düzeyine göre</option>
+          <option>Tarihe göre (yeni → eski)</option>
+          <option>Tarihe göre (eski → yeni)</option>
+          <option>Koleksiyona göre</option>
+        </select>
+      </div>
+      <div id="resultsList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Footer -->
+<footer>
+  <p>
+    <strong>SemanticSearch</strong> — BBY464 Semantik Bilgi Yönetimi Final Projesi &nbsp;|&nbsp;
+    Hacettepe Üniversitesi, Bilgi ve Belge Yönetimi Bölümü
+  </p>
+  <p style="margin-top:5px">
+    YZ Motoru: <a href="https://www.anthropic.com" target="_blank">Anthropic Claude</a>
+    &nbsp;|&nbsp;
+    Kaynak Kodu: <a href="#" target="_blank">GitHub</a>
+    &nbsp;|&nbsp;
+    Öğretim Üyesi: Dr. Orçun Madran
+  </p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
